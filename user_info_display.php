@@ -4,28 +4,25 @@
         $follower_no = 0;
         $following_no = 0;
         $user_id = $_POST['show_more'];
-        $sql1 = "SELECT * from pb_tribs where userid='$user_id'";
-        $res1 = mysqli_query($conn,$sql1);
-        $sql6 = "SELECT * from pr_tribs where userid='$user_id'";
-        $res6 = mysqli_query($conn,$sql6);
-        $sql2 = "SELECT * from userinfo where id='$user_id'";
-        $res2 = mysqli_query($conn,$sql2);
-        $res2_data = mysqli_fetch_assoc($res2);
-        $sql3 = "SELECT * from friends where friendid='$user_id'";
-        $res3 = mysqli_query($conn, $sql3);
+        $res1 = db_query($conn, "SELECT * from pb_tribs where userid=?", "s", $user_id);
+        $res6 = db_query($conn, "SELECT * from pr_tribs where userid=?", "s", $user_id);
+        $res2 = db_query($conn, "SELECT * from userinfo where id=?", "s", $user_id);
+        $res2_data = $res2 ? mysqli_fetch_assoc($res2) : null;
+        if (!$res2_data) {
+            redirect('main.php');
+        }
+        $res3 = db_query($conn, "SELECT * from friends where friendid=?", "s", $user_id);
         $follower_no = mysqli_num_rows($res3);
-        $sql4 = "SELECT * from friends where userid='$user_id'";
-        $res4 = mysqli_query($conn, $sql4);
+        $res4 = db_query($conn, "SELECT * from friends where userid=?", "s", $user_id);
         $following_no = mysqli_num_rows($res4);
         if (isset($_SESSION['id'])) {
             $id_sess = $_SESSION['id'];
             $id_sear = $res2_data['id'];
-            $sql5 = "SELECT * from friends where userid='$id_sess' and friendid='$id_sear'";
-            $res5 = mysqli_query($conn, $sql5);
+            $res5 = db_query($conn, "SELECT * from friends where userid=? and friendid=?", "ss", $id_sess, $id_sear);
         }
     } 
     else {
-        echo "<script>window.location.href ='main.php'</script>";
+        redirect('main.php');
     }
 ?>
 <html>
@@ -37,10 +34,9 @@
             <div id="left_nav">
                 <?php if(isset($_SESSION['id'])) { 
                     $id = $_SESSION['id'];
-                    $sql = "SELECT * FROM userinfo WHERE id='$id'";
-                    $result = mysqli_query($conn, $sql);
+                    $result = db_query($conn, "SELECT * FROM userinfo WHERE id=?", "s", $id);
                     if(!(mysqli_num_rows($result) > 0)){
-                        echo "<script>window.location.href ='userform.php'</script>";
+                        redirect('userform.php');
                     } 
                     else {
                         $row_small = mysqli_fetch_assoc($result);
@@ -55,7 +51,7 @@
                             <?php }?>
                         </div>
                         <div class="small_user_profile_name_surname">
-                            <a><?php echo ($row_small['name'])." ".($row_small['surname']);?></a>
+                            <a><?php echo e($row_small['name'])." ".e($row_small['surname']); ?></a>
                         </div>
                     </div>
                 <?php }?>
@@ -147,20 +143,20 @@
                                 <?php }?>
                             </div>
                             <div class="userinfo_user_name">
-                                <a><?php echo ($res2_data['name'])." ".($res2_data['surname']);?></a>
+                                <a><?php echo e($res2_data['name'])." ".e($res2_data['surname']); ?></a>
                             </div>
                             <div class="userinfo_user_bio">
-                                <a><?php echo $res2_data['bio'];?></a>
+                                <a><?php echo e($res2_data['bio']); ?></a>
                             </div>
                         </div>
                     <?php }?>
                     <div class="follow_following">
                         <div class="user_followers">
-                            <span class="f_nummber"><?php echo $follower_no?></span>
+                            <span class="f_nummber"><?php echo e($follower_no); ?></span>
                             <div><span>Followers</span></div>
                         </div>
                         <div class="user_following">
-                            <span class="f_nummber"><?php echo $following_no?></span>
+                            <span class="f_nummber"><?php echo e($following_no); ?></span>
                             <div><span>Following</span></div>
                         </div>
                     </div>
@@ -171,11 +167,11 @@
                                 if(($_SESSION['id'])!=$res2_data['id']){
                                 if(mysqli_num_rows($res5)===1){?>
                                     <div>
-                                        <button type="submit" name="unfollow_user" value="<?php echo $res2_data['id'];?>">Un-Follow</button>
+                                        <button type="submit" name="unfollow_user" value="<?php echo e($res2_data['id']); ?>">Un-Follow</button>
                                     </div>
                                 <?php } else { ?>
                                 <div>
-                                    <button type="submit" name="follow_user" value="<?php echo $res2_data['id']; ?>">Follow</button>
+                                    <button type="submit" name="follow_user" value="<?php echo e($res2_data['id']); ?>">Follow</button>
                                 </div>
                         <?php } } }?>
                         </form>
@@ -187,7 +183,7 @@
                         foreach ($res1 as $row) { ?>
                         <div class="pb_tribs_userinfo_display_box">
                             <div class="pb_tribs_userinfo_msgtext">
-                                <a><?php echo $row['msgtext'];?></a>
+                                <a><?php echo e($row['msgtext']); ?></a>
                             </div>
                             <div class="pb_tribs_userinfo_msg_photo">
                                 <?php if($row['photo']){?>
@@ -205,7 +201,7 @@
                             foreach ($res6 as $row) { ?>
                                 <div class="pb_tribs_userinfo_display_box">
                                     <div class="pb_tribs_userinfo_msgtext">
-                                        <a><?php echo $row['msgtext']; ?></a>
+                                        <a><?php echo e($row['msgtext']); ?></a>
                                     </div>
                                     <div class="pb_tribs_userinfo_msg_photo">
                                         <?php if ($row['photo']) { ?>

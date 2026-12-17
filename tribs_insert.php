@@ -1,12 +1,11 @@
 <?php
     include "index.php";
     if(!isset($_SESSION['id'])){
-        echo "<script>window.location.href ='main.php'</script>";
+        redirect('main.php');
     }
     else{
         $id = $_SESSION['id'];
-        $sql = "SELECT * FROM userinfo WHERE id='$id'";
-        $result = mysqli_query($conn, $sql);
+        $result = db_query($conn, "SELECT * FROM userinfo WHERE id=?", "s", $id);
         if(mysqli_num_rows($result) > 0){
             $row_small = mysqli_fetch_assoc($result);
             if(isset($_POST["Submit"]) && !empty($_POST["tribtext"]) && !empty($_POST["type_trib"])){
@@ -15,19 +14,15 @@
                 $tribphoto = "";
                 if(!empty($_FILES['tribsphoto']['name'])){
                     $image = $_FILES['tribsphoto']['tmp_name']; 
-                    $tribphoto = addslashes(file_get_contents($image));
+                    $tribphoto = file_get_contents($image);
                 }
                 $c = uniqid (rand (),true);
                 $md5c = md5($c);
                 $date=date_create();
                 $tstamp = date_format($date,"Y-m-d H:i:s");
-                if ($typetrib == "1"){
-                    $sql = "INSERT INTO pb_tribs (msgid,userid,msgtext,photo,tstamp) VALUES ('$md5c','$id','$text','$tribphoto','$tstamp')";
-                }
-                else{
-                    $sql = "INSERT INTO pr_tribs (msgid,userid,msgtext,photo,tstamp) VALUES ('$md5c','$id','$text','$tribphoto','$tstamp')";
-                }
-                $result = mysqli_query($conn, $sql);
+                // Table name comes from a fixed choice, all values are bound parameters
+                $table = ($typetrib == "1") ? "pb_tribs" : "pr_tribs";
+                $result = db_query($conn, "INSERT INTO $table (msgid,userid,msgtext,photo,tstamp) VALUES (?,?,?,?,?)", "sssss", $md5c, $id, $text, $tribphoto, $tstamp);
                 if($result){
                     echo "<script>alert('Trib upload succesfull')</script>";
                 }
@@ -37,7 +32,7 @@
             }            
         }
         else{
-            echo "<script>window.location.href ='userform.php'</script>";
+            redirect('userform.php');
         }
 
     }
@@ -59,7 +54,7 @@
                         <?php }?>
                     </div>
                     <div class="small_user_profile_name_surname">
-                        <a><?php echo ($row_small['name'])." ".($row_small['surname']);?></a>
+                        <a><?php echo e($row_small['name'])." ".e($row_small['surname']); ?></a>
                     </div>
                 </div>
                 <ul>

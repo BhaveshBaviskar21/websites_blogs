@@ -1,13 +1,12 @@
 <?php
     include "index.php";
     if(!isset($_SESSION['id'])){
-        echo "<script>window.location.href ='main.php'</script>";
+        redirect('main.php');
     }
     else{
         if(isset($_POST['delete_trib_pb'])){
             $delete = $_POST['delete_trib_pb'];
-            $sql = "DELETE FROM `pb_tribs` WHERE msgid='$delete'";
-            $result = mysqli_query($conn, $sql);
+            $result = db_query($conn, "DELETE FROM `pb_tribs` WHERE msgid=? AND userid=?", "ss", $delete, $_SESSION['id']);
             if ($result) {
                 $delete = "";
             }
@@ -17,8 +16,7 @@
         }
         if(isset($_POST['delete_trib_pr'])){
             $delete = $_POST['delete_trib_pr'];
-            $sql = "DELETE FROM `pr_tribs` WHERE msgid='$delete'";
-            $result = mysqli_query($conn, $sql);
+            $result = db_query($conn, "DELETE FROM `pr_tribs` WHERE msgid=? AND userid=?", "ss", $delete, $_SESSION['id']);
             if ($result) {
                 $delete = "";
             }
@@ -27,19 +25,16 @@
             }
         }
         $id = $_SESSION['id'];
-        $sql = "SELECT * FROM userinfo WHERE id='$id'";
-        $result = mysqli_query($conn, $sql);
+        $result = db_query($conn, "SELECT * FROM userinfo WHERE id=?", "s", $id);
         if(mysqli_num_rows($result) === 1){
-            $sql = "SELECT * from pr_tribs where userid='$id'";
-            $res = mysqli_query($conn, $sql);
+            $res = db_query($conn, "SELECT * from pr_tribs where userid=?", "s", $id);
             $prdata = mysqli_fetch_all($res,MYSQLI_ASSOC);
-            $sql = "SELECT * from pb_tribs where userid='$id'";
-            $res = mysqli_query($conn, $sql);
+            $res = db_query($conn, "SELECT * from pb_tribs where userid=?", "s", $id);
             $pbdata = mysqli_fetch_all($res,MYSQLI_ASSOC);
             $row_small = mysqli_fetch_assoc($result);
         }
         else{
-            echo "<script>window.location.href ='userform.php'</script>";
+            redirect('userform.php');
         }
 
     }
@@ -61,7 +56,7 @@
                         <?php }?>
                     </div>
                     <div class="small_user_profile_name_surname">
-                        <a><?php echo ($row_small['name'])." ".($row_small['surname']);?></a>
+                        <a><?php echo e($row_small['name'])." ".e($row_small['surname']); ?></a>
                     </div>
                 </div>
                 <ul>
@@ -148,7 +143,7 @@
                         <?php foreach($pbdata as $row){ ?>
                         <div class="per_display_box">
                             <div class="per_tribs_text">
-                            <a><?php echo ($row['msgtext']); ?></a>
+                            <a><?php echo e($row['msgtext']); ?></a>
                             </div>
                             <div class="per_trib_photo">
                                 <?php if($row['photo']){ ?>
@@ -157,7 +152,7 @@
                             </div>
                             <div class='manage_buttons'>
                                 <form method="post">
-                                    <button type="submit" name="delete_trib_pb" value="<?php echo ($row['msgid']); ?>"><span class="material-symbols-outlined" style="font-size: 20px;">delete</span></button>
+                                    <button type="submit" name="delete_trib_pb" value="<?php echo e($row['msgid']); ?>"><span class="material-symbols-outlined" style="font-size: 20px;">delete</span></button>
                                 </form>
                             </div>
                         </div>
@@ -167,7 +162,7 @@
                         <?php foreach($prdata as $row){ ?>
                         <div class="per_display_box_pr">
                             <div class="per_tribs_text">
-                            <a><?php echo ($row['msgtext']); ?></a>
+                            <a><?php echo e($row['msgtext']); ?></a>
                             </div>
                             <div class="per_trib_photo">
                                 <?php if($row['photo']){ ?>
@@ -176,7 +171,7 @@
                             </div>
                             <div class='manage_buttons'>
                                 <form method="post">
-                                    <button type="submit" name="delete_trib_pr" value="<?php echo ($row['msgid']); ?>"><span class="material-symbols-outlined" style="font-size: 20px;">delete</span></button>
+                                    <button type="submit" name="delete_trib_pr" value="<?php echo e($row['msgid']); ?>"><span class="material-symbols-outlined" style="font-size: 20px;">delete</span></button>
                                 </form>
                             </div>
                         </div>

@@ -1,17 +1,13 @@
 <?php
     include "index.php";
     if (isset($_POST['submit']) && !empty($_POST['Search_bar_friends'])) {
-        if(preg_match ('/[^a-zA-Z0-9]/i', $_POST['Search_bar_friends'])) {
-            list($n_sear1, $n_sear2) = explode(" ",$_POST['Search_bar_friends']);
-        }
-        else{
-            $n_sear1 = $_POST['Search_bar_friends'];
-            $n_sear2 = $_POST['Search_bar_friends'];
-        }
-        $sql = "SELECT * FROM userinfo WHERE name like '%$n_sear1%' or surname like '%$n_sear2%'";
-        $result = mysqli_query($conn, $sql);
+        // "John" searches both name and surname; "John Smith" searches name=John, surname=Smith
+        $parts = preg_split('/\s+/', trim($_POST['Search_bar_friends']), 2);
+        $n_sear1 = $parts[0];
+        $n_sear2 = $parts[1] ?? $parts[0];
+        $result = db_query($conn, "SELECT * FROM userinfo WHERE name like ? or surname like ?", "ss", "%".$n_sear1."%", "%".$n_sear2."%");
     } else {
-        echo "<script>window.location.href ='main.php'</script>";
+        redirect('main.php');
     }
 ?>
 <html>
@@ -23,10 +19,9 @@
             <div id="left_nav">
                 <?php if(isset($_SESSION['id'])) { 
                     $id = $_SESSION['id'];
-                    $sql_small = "SELECT * FROM userinfo WHERE id='$id'";
-                    $result_small = mysqli_query($conn, $sql_small);
+                    $result_small = db_query($conn, "SELECT * FROM userinfo WHERE id=?", "s", $id);
                     if(!(mysqli_num_rows($result_small) > 0)){
-                        echo "<script>window.location.href ='userform.php'</script>";
+                        redirect('userform.php');
                     } 
                     else {
                         $row_small = mysqli_fetch_assoc($result_small);
@@ -41,7 +36,7 @@
                         <?php }?>
                     </div>
                     <div class="small_user_profile_name_surname">
-                        <a><?php echo ($row_small['name'])." ".($row_small['surname']);?></a>
+                        <a><?php echo e($row_small['name'])." ".e($row_small['surname']); ?></a>
                     </div>
                 </div>
                 <?php }?>
@@ -134,11 +129,11 @@
                                     <?php }?>
                                 </div>
                                 <div class="sear_user_name">
-                                    <a><?php echo ($row['name'])." ".($row['surname']);?></a>
+                                    <a><?php echo e($row['name'])." ".e($row['surname']); ?></a>
                                 </div>
                                 <div class="sear_more_info">
                                     <form method="post" action="user_info_display.php">
-                                        <button type="submit" name="show_more" value="<?php echo ($row['id']); ?>">Show Profile</button>
+                                        <button type="submit" name="show_more" value="<?php echo e($row['id']); ?>">Show Profile</button>
                                     </form>
                                 </div>
                             </div>

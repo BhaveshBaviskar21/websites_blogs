@@ -1,19 +1,17 @@
 <?php
     include "index.php";
     if(!isset($_SESSION['id'])){
-        echo "<script>window.location.href ='main.php'</script>";
+        redirect('main.php');
     } 
     else{
         $id = $_SESSION['id'];
-        $sql_small = "SELECT * FROM userinfo WHERE id='$id'";
-        $result_small = mysqli_query($conn, $sql_small);
+        $result_small = db_query($conn, "SELECT * FROM userinfo WHERE id=?", "s", $id);
         $row_small = mysqli_fetch_assoc($result_small);
         if(!(mysqli_num_rows($result_small) > 0)){
-            echo "<script>window.location.href ='userform.php'</script>";
+            redirect('userform.php');
         } 
         else {
-            $sql = "SELECT * from userinfo,friends where friends.userid='$id' and userinfo.id=friends.friendid";
-            $result = mysqli_query($conn, $sql);
+            $result = db_query($conn, "SELECT * from userinfo,friends where friends.userid=? and userinfo.id=friends.friendid", "s", $id);
         }
     }
 ?>
@@ -34,7 +32,7 @@
                         <?php }?>
                     </div>
                     <div class="small_user_profile_name_surname">
-                        <a><?php echo ($row_small['name'])." ".($row_small['surname']);?></a>
+                        <a><?php echo e($row_small['name'])." ".e($row_small['surname']); ?></a>
                     </div>
                 </div>
                 <ul>
@@ -122,11 +120,11 @@
                                     <?php }?>
                                 </div>
                                 <div class="sear_user_name">
-                                    <a><?php echo ($row['name'])." ".($row['surname']);?></a>
+                                    <a><?php echo e($row['name'])." ".e($row['surname']); ?></a>
                                 </div>
                                 <div class="sear_more_info">
                                     <form method="post" action="follow_user.php">
-                                        <button type="submit" name="unfollow_user" value="<?php echo $row['id'];?>">Un-Follow</button>
+                                        <button type="submit" name="unfollow_user" value="<?php echo e($row['id']); ?>">Un-Follow</button>
                                     </form>
                                 </div>
                             </div>

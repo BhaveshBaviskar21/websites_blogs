@@ -1,14 +1,13 @@
 <?php
     include "index.php";
     if(!isset($_SESSION['id'])){
-        echo "<script>window.location.href ='main.php'</script>";
+        redirect('main.php');
     }
     else{
         $id = $_SESSION['id'];
-        $sql = "SELECT * FROM userinfo WHERE id='$id'";
-        $result = mysqli_query($conn, $sql);
+        $result = db_query($conn, "SELECT * FROM userinfo WHERE id=?", "s", $id);
         if(!(mysqli_num_rows($result) > 0)){
-            echo "<script>window.location.href ='userform.php'</script>";
+            redirect('userform.php');
         } 
         else {
             $row_small = mysqli_fetch_assoc($result);
@@ -32,7 +31,7 @@
                         <?php }?>
                     </div>
                     <div class="small_user_profile_name_surname">
-                        <a><?php echo ($row_small['name'])." ".($row_small['surname']);?></a>
+                        <a><?php echo e($row_small['name'])." ".e($row_small['surname']); ?></a>
                     </div>
                 </div>
                 <ul>

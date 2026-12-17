@@ -3,17 +3,24 @@
     if(isset($_POST["login"]) && !empty($_POST["lusername"]) && !empty($_POST["lpassword"])){
         $username = $_POST["lusername"];
         $password = $_POST["lpassword"];
-        $sql = "SELECT * FROM users WHERE username='$username' AND password='$password'";
-        $result = mysqli_query($conn, $sql);
-        if (mysqli_num_rows($result) === 1) {
-            $row = mysqli_fetch_assoc($result);
-            if ($row['username'] === $username && $row['password'] === $password) {
-                $_SESSION['id'] = $row['id'];
-                $start = time();
-                $_SESSION['expire'] = $start + 1800;
-                echo "<script>window.location.href ='home.php'</script>";
-                exit();
+        $result = db_query($conn, "SELECT * FROM users WHERE username=?", "s", $username);
+        $row = $result ? mysqli_fetch_assoc($result) : null;
+        $valid = false;
+        if ($row) {
+            if (password_verify($password, $row['password'])) {
+                $valid = true;
+            } elseif (hash_equals((string)$row['password'], $password)) {
+                // Older account with a plain-text password: accept once and upgrade it to a hash
+                $valid = true;
+                db_query($conn, "UPDATE users SET password=? WHERE id=?", "ss", password_hash($password, PASSWORD_DEFAULT), $row['id']);
             }
+        }
+        if ($valid) {
+            session_regenerate_id(true);
+            $_SESSION['id'] = $row['id'];
+            $start = time();
+            $_SESSION['expire'] = $start + 1800;
+            redirect('home.php');
         }
         else{
             echo "<script>alert('Input details Incorrect')</script>";
@@ -24,31 +31,28 @@
         $password = $_POST["spassword"];
         $email = $_POST["semail"];
         $c_password = $_POST["c_password"];
-        $url = "login.php";
-        $c = uniqid (rand (),true);
-        $md5c = md5($c);
+        $md5c = md5(uniqid(rand(), true));
         if($password === $c_password){
-            $sql = "SELECT * FROM users WHERE email='$email'";
-            $result = mysqli_query($conn, $sql);
+            $result = db_query($conn, "SELECT id FROM users WHERE email=?", "s", $email);
             if(!(mysqli_num_rows($result) > 0)){
-                $sql = "SELECT * FROM users WHERE username='$username'";
-                $result = mysqli_query($conn, $sql);
+                $result = db_query($conn, "SELECT id FROM users WHERE username=?", "s", $username);
                 if (!(mysqli_num_rows($result) > 0)) {
-                    $sql = "INSERT INTO users (username ,password,email, id) VALUES ('$username','$password','$email','$md5c')";
-                    $result = mysqli_query($conn, $sql);
+                    $hash = password_hash($password, PASSWORD_DEFAULT);
+                    $result = db_query($conn, "INSERT INTO users (username, password, email, id) VALUES (?, ?, ?, ?)", "ssss", $username, $hash, $email, $md5c);
                     if ($result) {
+                        session_regenerate_id(true);
                         $_SESSION['id'] = $md5c;
                         $start = time();
                         $_SESSION['expire'] = $start + 1800;
-                        echo "<script>window.location.href ='userform.php'</script>";
+                        redirect('userform.php');
                     } else {
                         echo "<script>alert('some Problem while inserting data try again')</script>";
                     }
                 }else {
-                    echo "<script>alert('useraname alreay in use')</script>";
+                    echo "<script>alert('Username already in use')</script>";
                 }
             } else {
-                echo "<script>alert('user email alreay exists')</script>";
+                echo "<script>alert('User email already exists')</script>";
             }
         }
         else{

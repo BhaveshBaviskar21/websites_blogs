@@ -30,7 +30,7 @@ SET time_zone = "+00:00";
 CREATE TABLE `friends` (
   `userid` varchar(255) NOT NULL,
   `friendid` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `friends`
@@ -48,7 +48,7 @@ CREATE TABLE `pb_tribs` (
   `msgtext` varchar(400) NOT NULL,
   `photo` longblob,
   `tstamp` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `pb_tribs`
@@ -66,7 +66,7 @@ CREATE TABLE `pr_tribs` (
   `msgtext` varchar(400) NOT NULL,
   `photo` longblob,
   `tstamp` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `pr_tribs`
@@ -83,11 +83,11 @@ CREATE TABLE `userinfo` (
   `name` varchar(255) NOT NULL,
   `surname` varchar(255) NOT NULL,
   `dob` varchar(255) NOT NULL,
-  `phoneno` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `phoneno` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `gender` varchar(7) NOT NULL,
   `photo_user` longblob,
-  `bio` varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  `bio` varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `userinfo`
@@ -101,10 +101,10 @@ CREATE TABLE `userinfo` (
 
 CREATE TABLE `users` (
   `username` varchar(30) NOT NULL,
-  `password` varchar(20) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
-  `id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  `id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
@@ -118,6 +118,7 @@ CREATE TABLE `users` (
 -- Indexes for table `friends`
 --
 ALTER TABLE `friends`
+  ADD UNIQUE KEY `unique_follow` (`userid`,`friendid`),
   ADD KEY `f_ids` (`userid`),
   ADD KEY `f_ids2` (`friendid`);
 

@@ -2,9 +2,27 @@
     include "index.php";
     if(isset($_SESSION['id'])){
         $id = $_SESSION['id'];
-        $sql = "SELECT * FROM userinfo WHERE id='$id'";
-        $result = mysqli_query($conn, $sql);
-        if(mysqli_num_rows($result) === 1){
+        if (isset($_POST["Submit"])){
+            $ok = true;
+            if(!empty($_FILES['photo']['name']) && is_uploaded_file($_FILES['photo']['tmp_name'])){
+                $photo_user_update = file_get_contents($_FILES['photo']['tmp_name']);
+                $ok = db_query($conn, "UPDATE userinfo SET `photo_user`=? WHERE id=?", "ss", $photo_user_update, $id) && $ok;
+            }
+            // Update every text field the user filled in (empty fields keep their current value)
+            foreach (['name', 'surname', 'dob', 'phoneno', 'gender', 'bio'] as $field) {
+                if (isset($_POST[$field]) && trim($_POST[$field]) !== '') {
+                    $ok = db_query($conn, "UPDATE userinfo SET `$field`=? WHERE id=?", "ss", trim($_POST[$field]), $id) && $ok;
+                }
+            }
+            if ($ok) {
+                redirect('user.php');
+            }
+            else{
+                echo "<script>alert('some Problem while updating your profile try again')</script>";
+            }
+        }
+        $result = db_query($conn, "SELECT * FROM userinfo WHERE id=?", "s", $id);
+        if($result && mysqli_num_rows($result) === 1){
             $row = mysqli_fetch_assoc($result);
             $name = $row['name'];
             $surname = $row['surname'];
@@ -15,38 +33,11 @@
             $gender = $row['gender'];
         }
         else{
-            echo "<script>window.location.href ='userform.php'</script>";
-            exit();
-        }
-        if (isset($_POST["Submit"])){
-            $photo_user_update = "";
-            if(!empty($_FILES['photo']['name'])){
-                $image = $_FILES['photo']['tmp_name']; 
-                $photo_user_update = addslashes(file_get_contents($image));
-                $sql = "UPDATE userinfo SET `photo_user`='$photo_user_update' WHERE id='$id'";
-                $result = mysqli_query($conn, $sql);
-                if($result){
-                    echo "<script>window.location.href ='user.php'</script>";
-                }
-                else{
-                    echo "<script>alert('some Problem while uploading photo try again')</script>";
-                }
-            }
-            if(!empty($_POST['bio'])) {
-                $bio = $_POST['bio'];
-                $sql = "UPDATE userinfo SET `bio`='$bio' WHERE id='$id'";
-                $result = mysqli_query($conn, $sql);
-                if($result){
-                    echo "<script>window.location.href ='user.php'</script>";
-                }
-                else{
-                    echo "<script>alert('some Problem while uploading bio try again')</script>";
-                }
-            }
+            redirect('userform.php');
         }
     }
     else{
-        echo "<script>window.location.href ='login.php'</script>";
+        redirect('login.php');
     }
 ?>
 <html>
@@ -66,7 +57,7 @@
                         <?php }?>
                     </div>
                     <div class="small_user_profile_name_surname">
-                        <a><?php echo ($name)." ".($surname);?></a>
+                        <a><?php echo e($name)." ".e($surname); ?></a>
                     </div>
                 </div>
                 <ul>
@@ -163,7 +154,7 @@
                                 <i class="material-symbols-outlined">person</i>
                             </div>
                             <div class="inputbox">
-                                <input type="text" name="name" placeholder="<?php echo $name;?>" class="textBox"/>
+                                <input type="text" name="name" placeholder="<?php echo e($name); ?>" class="textBox"/>
                             </div>
                             <div class="clr"></div>
                         </div>
@@ -173,7 +164,7 @@
                                 <i class="material-symbols-outlined">person</i>
                             </div>
                             <div class="inputbox">
-                                <input type="text" name="surname" placeholder="<?php echo $surname;?>" class="textBox"/>
+                                <input type="text" name="surname" placeholder="<?php echo e($surname); ?>" class="textBox"/>
                             </div>
                             <div class="clr"></div>
                         </div>
@@ -183,7 +174,7 @@
                                 <i class="material-symbols-outlined">calendar_month</i>
                             </div>
                             <div class="inputbox">
-                                <input type="date" name="dob" class="textBox" value="<?php echo $dob;?>"/>
+                                <input type="date" name="dob" class="textBox" value="<?php echo e($dob); ?>"/>
                             </div>
                             <div class="clr"></div>
                         </div>
@@ -206,7 +197,7 @@
                                 <i class="material-symbols-outlined">call</i>
                             </div>
                             <div class="inputbox">
-                                <input type="text" name="phoneno" placeholder="<?php echo $phoneno;?>" class="textBox""/>
+                                <input type="text" name="phoneno" placeholder="<?php echo e($phoneno); ?>" class="textBox"/>
                             </div>
                             <div class="clr"></div>
                         </div>
@@ -214,14 +205,14 @@
                         <div class="box">
                             <label for="gender" class="fontLabel"> Gender (*): </label>
                             <div class="inputbox">
-                                <input type="text" name="gender" placeholder="<?php echo $gender;?>" class="genderBox""/>
+                                <input type="text" name="gender" placeholder="<?php echo e($gender); ?>" class="genderBox"/>
                             </div>
                             <div class="clr"></div>
                         </div>
                         <div class="box">
                             <label for="bio" class="fontLabel"> bio : </label>
                             <div class="inputbox">
-                                <textarea name="bio" class="bioBox" placeholder="<?php echo $bio;?>" cols="40" rows="5"></textarea>
+                                <textarea name="bio" class="bioBox" placeholder="<?php echo e($bio); ?>" cols="40" rows="5"></textarea>
                             </div>
                             <div class="clr"></div>
                         </div>

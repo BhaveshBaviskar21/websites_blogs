@@ -1,12 +1,14 @@
 <?php
-    session_start();
-    include "db_conn.php";
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    include_once "db_conn.php";
     $currenttime = time();
     if(isset($_SESSION['id'])){
         if($currenttime > $_SESSION['expire']){
             session_unset();
             session_destroy();
-            echo "<script>window.location.href ='main.php'</script>";
+            redirect('main.php');
         } 
     }
 ?>
@@ -15,7 +17,7 @@
     <head>
         <meta charset="UTF-8" />
         <title>Template</title>
-        <script src="http://code.jquery.com/jquery-1.11.0.min.js"></script>
+        <script src="https://code.jquery.com/jquery-1.11.0.min.js"></script>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
         <link rel="stylesheet" type="text/css" href="main.css"/>
     </head>

@@ -2,34 +2,32 @@
     include "index.php";
     if (isset($_SESSION['id'])) {
         $id = $_SESSION['id'];
-        $sql = "SELECT * FROM userinfo WHERE id='$id'";
-        $result = mysqli_query($conn, $sql);
+        $result = db_query($conn, "SELECT * FROM userinfo WHERE id=?", "s", $id);
         if(mysqli_num_rows($result) === 1){
-            echo "<script>window.location.href ='user.php'</script>";
+            redirect('user.php');
         } else {
             if (isset($_POST["Submit"]) && !empty($_POST["name"]) && !empty($_POST["surname"]) && !empty($_POST["dob"]) && !empty($_POST["Gender"])) {
                 $name = $_POST["name"];
                 $surname = $_POST["surname"];
                 $dob = $_POST['dob'];
                 $gender = $_POST['Gender'];
-                $phoneno = $_POST['phoneno'];
-                $bio = $_POST['bio'];
+                $phoneno = $_POST['phoneno'] ?? '';
+                $bio = $_POST['bio'] ?? '';
                 $userphoto = "";
                 if (!empty($_FILES['photo']['name'])) {
                     $image = $_FILES['photo']['tmp_name'];
-                    $userphoto = addslashes(file_get_contents($image));
+                    $userphoto = file_get_contents($image);
                 }
-                $sql = "INSERT INTO userinfo (id,name,surname,phoneno,dob,gender,bio,photo_user) VALUES ('$id','$name','$surname','$phoneno','$dob','$gender','$bio','$userphoto')";
-                $result = mysqli_query($conn, $sql);
+                $result = db_query($conn, "INSERT INTO userinfo (id,name,surname,phoneno,dob,gender,bio,photo_user) VALUES (?,?,?,?,?,?,?,?)", "ssssssss", $id, $name, $surname, $phoneno, $dob, $gender, $bio, $userphoto);
                 if ($result) {
-                    echo "<script>window.location.href ='home.php'</script>";
+                    redirect('home.php');
                 } else {
                     echo "<script>alert('some Problem while inserting data try again')</script>";
                 }
             }
         }
     } else {
-        echo "<script>window.location.href ='login.php'</script>";
+        redirect('login.php');
     }
 ?>
 <html>
